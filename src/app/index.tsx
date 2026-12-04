@@ -1,5 +1,6 @@
 
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import {
   ScrollView,
   StatusBar,
@@ -81,7 +82,9 @@ export default function DashboardScreen() {
 
         {/* Monthly Summary */}
         <View style={styles.summaryCard}>
-          <Text style={styles.cardLabel}>TOTAL SPENT THIS MONTH</Text>
+          <Text style={styles.cardLabel}>
+            TOTAL SPENT THIS MONTH
+          </Text>
 
           <Text style={styles.totalAmount}>
             {formatCurrency(totalSpent)}
@@ -105,7 +108,9 @@ export default function DashboardScreen() {
 
           <View style={styles.remainingContainer}>
             <View>
-              <Text style={styles.remainingLabel}>Remaining budget</Text>
+              <Text style={styles.remainingLabel}>
+                Remaining budget
+              </Text>
               <Text style={styles.remainingAmount}>
                 {formatCurrency(remaining)}
               </Text>
@@ -118,6 +123,22 @@ export default function DashboardScreen() {
             </View>
           </View>
         </View>
+
+        {/* Add Expense Button */}
+        <TouchableOpacity
+          style={styles.addExpenseButton}
+          onPress={() => router.push('/add-expense')}
+          activeOpacity={0.8}
+        >
+          <Ionicons
+            name="add-circle-outline"
+            size={22}
+            color="#FFFFFF"
+          />
+          <Text style={styles.addExpenseButtonText}>
+            Add New Expense
+          </Text>
+        </TouchableOpacity>
 
         {/* Quick Stats */}
         <View style={styles.statsRow}>
@@ -146,20 +167,19 @@ export default function DashboardScreen() {
           </View>
         </View>
 
-        {/* Transactions */}
+        {/* Recent Transactions */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Recent Transactions</Text>
-          <TouchableOpacity
-            onPress={() => {}}
-            accessibilityRole="button"
-          >
-            <Text style={styles.seeAll}>See all</Text>
-          </TouchableOpacity>
+          <Text style={styles.sectionTitle}>
+            Recent Transactions
+          </Text>
         </View>
 
         <View style={styles.transactionList}>
           {transactions.map((item) => (
-            <View key={item.id} style={styles.transactionItem}>
+            <View
+              key={item.id}
+              style={styles.transactionItem}
+            >
               <View style={styles.transactionIcon}>
                 <Ionicons
                   name={item.icon}
@@ -197,26 +217,31 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.background,
   },
+
   container: {
     padding: 20,
     paddingBottom: 40,
   },
+
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 25,
   },
+
   greeting: {
     fontSize: 14,
     color: theme.colors.muted,
   },
+
   appName: {
     fontSize: 27,
     fontWeight: '800',
     color: theme.colors.primary,
     marginTop: 3,
   },
+
   profileButton: {
     width: 44,
     height: 44,
@@ -227,18 +252,21 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
+
   summaryCard: {
     backgroundColor: theme.colors.primary,
     borderRadius: 22,
     padding: 22,
     marginBottom: 18,
   },
+
   cardLabel: {
     color: '#CBD5E1',
     fontSize: 11,
     fontWeight: '600',
     letterSpacing: 1,
   },
+
   totalAmount: {
     color: theme.colors.white,
     fontSize: 29,
@@ -246,63 +274,92 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginBottom: 25,
   },
+
   budgetHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 10,
   },
+
   budgetLabel: {
     color: '#CBD5E1',
     fontSize: 13,
   },
+
   budgetAmount: {
     color: theme.colors.white,
     fontSize: 13,
     fontWeight: '600',
   },
+
   progressBackground: {
     height: 8,
     backgroundColor: '#475569',
     borderRadius: 10,
     overflow: 'hidden',
   },
+
   progressFill: {
     height: '100%',
     backgroundColor: '#4ADE80',
     borderRadius: 10,
   },
+
   remainingContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: 20,
   },
+
   remainingLabel: {
     color: '#CBD5E1',
     fontSize: 12,
   },
+
   remainingAmount: {
     color: theme.colors.white,
     fontSize: 18,
     fontWeight: '700',
     marginTop: 5,
   },
+
   percentageBadge: {
     backgroundColor: '#334155',
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 20,
   },
+
   percentageText: {
     color: '#86EFAC',
     fontSize: 12,
     fontWeight: '600',
   },
+
+  addExpenseButton: {
+    backgroundColor: theme.colors.secondary,
+    padding: 16,
+    borderRadius: 15,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 9,
+    marginBottom: 20,
+  },
+
+  addExpenseButtonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+
   statsRow: {
     flexDirection: 'row',
     gap: 12,
     marginBottom: 28,
   },
+
   statCard: {
     flex: 1,
     backgroundColor: theme.colors.white,
@@ -311,6 +368,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
+
   statIcon: {
     width: 36,
     height: 36,
@@ -320,32 +378,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 12,
   },
+
   statLabel: {
     color: theme.colors.muted,
     fontSize: 12,
   },
+
   statValue: {
     color: theme.colors.text,
     fontSize: 15,
     fontWeight: '700',
     marginTop: 5,
   },
+
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 15,
   },
+
   sectionTitle: {
     fontSize: 18,
     fontWeight: '800',
     color: theme.colors.primary,
   },
-  seeAll: {
-    color: theme.colors.secondary,
-    fontSize: 13,
-    fontWeight: '700',
-  },
+
   transactionList: {
     backgroundColor: theme.colors.white,
     borderRadius: 18,
@@ -353,6 +411,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
+
   transactionItem: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -360,6 +419,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.border,
   },
+
   transactionIcon: {
     width: 44,
     height: 44,
@@ -368,25 +428,30 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+
   transactionDetails: {
     flex: 1,
     marginLeft: 12,
   },
+
   transactionTitle: {
     color: theme.colors.text,
     fontSize: 14,
     fontWeight: '700',
   },
+
   transactionSubtitle: {
     color: theme.colors.muted,
     fontSize: 11,
     marginTop: 5,
   },
+
   transactionAmount: {
     color: theme.colors.text,
     fontSize: 12,
     fontWeight: '700',
   },
+
   footer: {
     textAlign: 'center',
     color: theme.colors.muted,
