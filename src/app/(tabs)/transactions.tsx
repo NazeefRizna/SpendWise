@@ -3,21 +3,21 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import theme from '../constants/theme';
+import theme from '../../constants/theme';
 import {
-    deleteExpense,
-    Expense,
-    getExpenses,
-} from '../storage/expenseStorage';
+  deleteExpense,
+  Expense,
+  getExpenses,
+} from '../../storage/expenseStorage';
 
 const categoryIcons: Record<string, keyof typeof Ionicons.glyphMap> = {
   Food: 'restaurant-outline',

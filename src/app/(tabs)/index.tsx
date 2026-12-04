@@ -12,15 +12,11 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import theme from '../constants/theme';
-import { Expense, getExpenses } from '../storage/expenseStorage';
+import theme from '../../constants/theme';
+import { getBudget } from '../../storage/budgetStorage';
+import { Expense, getExpenses } from '../../storage/expenseStorage';
 
-const MONTHLY_BUDGET = 50000;
-
-const categoryIcons: Record<
-  string,
-  keyof typeof Ionicons.glyphMap
-> = {
+const categoryIcons: Record<string, keyof typeof Ionicons.glyphMap> = {
   Food: 'restaurant-outline',
   Transport: 'car-outline',
   Shopping: 'cart-outline',
@@ -51,27 +47,36 @@ const formatDate = (date: string) => {
 
 export default function DashboardScreen() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [monthlyBudget, setMonthlyBudget] = useState(50000);
   const [loading, setLoading] = useState(true);
 
   useFocusEffect(
     useCallback(() => {
-      const loadExpenses = async () => {
+      const loadDashboardData = async () => {
         try {
-          const savedExpenses = await getExpenses();
+          const [savedExpenses, savedBudget] = await Promise.all([
+            getExpenses(),
+            getBudget(),
+          ]);
+
           setExpenses(savedExpenses);
+          setMonthlyBudget(savedBudget);
         } catch (error) {
-          console.error('Failed to load expenses:', error);
+          console.error('Failed to load dashboard data:', error);
         } finally {
           setLoading(false);
         }
       };
 
-      loadExpenses();
+      loadDashboardData();
     }, [])
   );
 
   const currentDate = new Date();
-  const currentMonth = currentDate.toISOString().slice(0, 7);
+  const currentMonth = [
+    currentDate.getFullYear(),
+    String(currentDate.getMonth() + 1).padStart(2, '0'),
+  ].join('-');
 
   const monthlyExpenses = expenses.filter(
     (expense) => expense.date.slice(0, 7) === currentMonth
@@ -82,10 +87,10 @@ export default function DashboardScreen() {
     0
   );
 
-  const remainingBudget = MONTHLY_BUDGET - totalSpent;
+  const remainingBudget = monthlyBudget - totalSpent;
 
   const budgetProgress = Math.min(
-    totalSpent / MONTHLY_BUDGET,
+    totalSpent / monthlyBudget,
     1
   );
 
@@ -135,6 +140,7 @@ export default function DashboardScreen() {
                   year: 'numeric',
                 })}
               </Text>
+
               <Ionicons
                 name="calendar-outline"
                 size={13}
@@ -159,8 +165,9 @@ export default function DashboardScreen() {
               <Text style={styles.budgetLabel}>
                 Monthly budget
               </Text>
+
               <Text style={styles.budgetAmount}>
-                {formatCurrency(MONTHLY_BUDGET)}
+                {formatCurrency(monthlyBudget)}
               </Text>
             </View>
 
@@ -170,13 +177,19 @@ export default function DashboardScreen() {
                   styles.progressFill,
                   {
                     width: `${budgetProgress * 100}%`,
+                    backgroundColor:
+                      totalSpent > monthlyBudget
+                        ? theme.colors.danger
+                        : '#4ADE80',
                   },
                 ]}
               />
             </View>
 
             <Text style={styles.remainingText}>
-              {formatCurrency(remainingBudget)} remaining
+              {remainingBudget >= 0
+                ? `${formatCurrency(remainingBudget)} remaining`
+                : `${formatCurrency(Math.abs(remainingBudget))} over budget`}
             </Text>
           </View>
         </View>
@@ -187,15 +200,83 @@ export default function DashboardScreen() {
           activeOpacity={0.8}
           onPress={() => router.push('/add-expense')}
         >
-          <Ionicons name="add-circle-outline" size={22} color="#FFFFFF" />
+          <Ionicons
+            name="add-circle-outline"
+            size={22}
+            color="#FFFFFF"
+          />
+
           <Text style={styles.addExpenseButtonText}>
             Add New Expense
           </Text>
         </TouchableOpacity>
 
-        {/* Quick Stats */}
+        {/* Overview */}
         <Text style={styles.sectionTitle}>Your Overview</Text>
 
+        {/* Categories Shortcut */}
+        <TouchableOpacity
+          style={styles.categoryShortcut}
+          onPress={() => router.push('/categories')}
+          activeOpacity={0.8}
+        >
+          <View style={styles.categoryShortcutIcon}>
+            <Ionicons
+              name="pie-chart-outline"
+              size={22}
+              color={theme.colors.primary}
+            />
+          </View>
+
+          <View style={styles.shortcutDetails}>
+            <Text style={styles.categoryShortcutTitle}>
+              Spending by Category
+            </Text>
+
+            <Text style={styles.categoryShortcutSubtitle}>
+              See where your money goes
+            </Text>
+          </View>
+
+          <Ionicons
+            name="chevron-forward"
+            size={20}
+            color={theme.colors.muted}
+          />
+        </TouchableOpacity>
+
+        {/* Budget Shortcut */}
+        <TouchableOpacity
+          style={styles.categoryShortcut}
+          onPress={() => router.push('/budget')}
+          activeOpacity={0.8}
+        >
+          <View style={[styles.categoryShortcutIcon, styles.greenIcon]}>
+            <Ionicons
+              name="wallet-outline"
+              size={22}
+              color={theme.colors.secondary}
+            />
+          </View>
+
+          <View style={styles.shortcutDetails}>
+            <Text style={styles.categoryShortcutTitle}>
+              Manage Monthly Budget
+            </Text>
+
+            <Text style={styles.categoryShortcutSubtitle}>
+              Change your monthly spending limit
+            </Text>
+          </View>
+
+          <Ionicons
+            name="chevron-forward"
+            size={20}
+            color={theme.colors.muted}
+          />
+        </TouchableOpacity>
+
+        {/* Quick Stats */}
         <View style={styles.statsContainer}>
           <View style={styles.statCard}>
             <View style={styles.statIcon}>
@@ -209,6 +290,7 @@ export default function DashboardScreen() {
             <Text style={styles.statValue}>
               {monthlyExpenses.length}
             </Text>
+
             <Text style={styles.statLabel}>
               Transactions
             </Text>
@@ -226,6 +308,7 @@ export default function DashboardScreen() {
             <Text style={styles.statValue}>
               {formatCurrency(dailyAverage)}
             </Text>
+
             <Text style={styles.statLabel}>
               Daily Average
             </Text>
@@ -234,14 +317,16 @@ export default function DashboardScreen() {
 
         {/* Recent Transactions */}
         <View style={styles.recentHeader}>
-  <Text style={styles.sectionTitle}>
-    Recent Transactions
-  </Text>
+          <Text style={styles.sectionTitle}>
+            Recent Transactions
+          </Text>
 
-  <TouchableOpacity onPress={() => router.push('/transactions')}>
-    <Text style={styles.transactionCount}>See all</Text>
-  </TouchableOpacity>
-</View>
+          <TouchableOpacity
+            onPress={() => router.push('/transactions')}
+          >
+            <Text style={styles.seeAllText}>See all</Text>
+          </TouchableOpacity>
+        </View>
 
         {loading ? (
           <ActivityIndicator
@@ -270,7 +355,10 @@ export default function DashboardScreen() {
         ) : (
           <View style={styles.transactionsList}>
             {recentExpenses.map((expense) => (
-              <View key={expense.id} style={styles.transactionItem}>
+              <View
+                key={expense.id}
+                style={styles.transactionItem}
+              >
                 <View style={styles.transactionLeft}>
                   <View style={styles.transactionIcon}>
                     <Ionicons
@@ -413,7 +501,6 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#4ADE80',
     borderRadius: 10,
   },
   remainingText: {
@@ -442,9 +529,42 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
     marginBottom: 15,
   },
+  categoryShortcut: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: theme.colors.white,
+    borderRadius: 15,
+    padding: 14,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  categoryShortcutIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: '#E0E7FF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  shortcutDetails: {
+    flex: 1,
+  },
+  categoryShortcutTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: theme.colors.text,
+  },
+  categoryShortcutSubtitle: {
+    fontSize: 11,
+    color: theme.colors.muted,
+    marginTop: 4,
+  },
   statsContainer: {
     flexDirection: 'row',
     gap: 12,
+    marginTop: 16,
     marginBottom: 28,
   },
   statCard: {
@@ -482,9 +602,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  transactionCount: {
-    color: theme.colors.muted,
+  seeAllText: {
+    color: theme.colors.secondary,
     fontSize: 12,
+    fontWeight: '600',
     marginBottom: 15,
   },
   transactionsList: {
